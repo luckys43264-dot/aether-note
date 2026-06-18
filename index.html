@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AetherNote — Premium Notepad</title>
+  <meta name="description" content="AetherNote is a feature-rich, high-performance, glassmorphic Markdown notepad that saves your data locally.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- 1. SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="logo-container">
+        <i data-lucide="edit-3" class="logo-icon"></i>
+        <span class="logo-text">AetherNote</span>
+      </div>
+      
+      <button class="btn-new-note" id="btn-new-note">
+        <i data-lucide="plus"></i>
+        <span>New Note</span>
+      </button>
+
+      <!-- Folders / Categories -->
+      <div class="nav-group">
+        <h3 class="nav-title">Folders</h3>
+        <div class="nav-item active" data-folder="all">
+          <div class="nav-item-left">
+            <i data-lucide="book-open"></i>
+            <span>All Notes</span>
+          </div>
+          <span class="nav-count" id="count-all">0</span>
+        </div>
+        <div class="nav-item" data-folder="Work">
+          <div class="nav-item-left">
+            <i data-lucide="briefcase"></i>
+            <span>Work</span>
+          </div>
+          <span class="nav-count" id="count-work">0</span>
+        </div>
+        <div class="nav-item" data-folder="Personal">
+          <div class="nav-item-left">
+            <i data-lucide="user"></i>
+            <span>Personal</span>
+          </div>
+          <span class="nav-count" id="count-personal">0</span>
+        </div>
+        <div class="nav-item" data-folder="Ideas">
+          <div class="nav-item-left">
+            <i data-lucide="lightbulb"></i>
+            <span>Ideas</span>
+          </div>
+          <span class="nav-count" id="count-ideas">0</span>
+        </div>
+        <div class="nav-item" data-folder="trash">
+          <div class="nav-item-left">
+            <i data-lucide="trash-2"></i>
+            <span>Trash</span>
+          </div>
+          <span class="nav-count" id="count-trash">0</span>
+        </div>
+      </div>
+
+      <!-- Tags list -->
+      <div class="nav-group">
+        <h3 class="nav-title">Tags</h3>
+        <div class="tag-container" id="sidebar-tags">
+          <!-- Dynamically filled tags -->
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="nav-item" id="btn-settings">
+          <div class="nav-item-left">
+            <i data-lucide="settings"></i>
+            <span>Settings</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 2. NOTES LIST COLUMN -->
+    <section class="notes-list-column" id="notes-list-column">
+      <div class="search-sort-container">
+        <div class="search-wrapper">
+          <i data-lucide="search"></i>
+          <input type="text" id="search-input" class="search-input" placeholder="Search notes...">
+        </div>
+        <div class="sort-wrapper">
+          <span id="notes-count-summary">0 Notes</span>
+          <div class="sort-select-wrapper">
+            <i data-lucide="arrow-up-down" style="width:14px; height:14px;"></i>
+            <select id="sort-select" class="sort-select">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="az">Title A-Z</option>
+              <option value="za">Title Z-A</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes cards scroll container -->
+      <div class="notes-cards-container" id="notes-cards-container">
+        <!-- Cards loaded dynamically -->
+      </div>
+    </section>
+
+    <!-- 3. MAIN EDITOR CANVAS -->
+    <main class="editor-canvas hidden" id="editor-canvas">
+      
+      <!-- Editor Header -->
+      <div class="editor-header">
+        <div class="editor-title-row">
+          <!-- Mobile Back Button -->
+          <button class="btn-icon" id="mobile-back" style="display: none; margin-right: 8px;">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          
+          <input type="text" id="note-title" class="editor-title-input" placeholder="Note Title...">
+          
+          <div class="editor-actions">
+            <!-- Pin note button -->
+            <button class="btn-icon" id="btn-pin" title="Pin note">
+              <i data-lucide="pin"></i>
+            </button>
+            <!-- Toggle Preview button -->
+            <button class="btn-icon" id="btn-preview-toggle" title="Toggle Preview Mode">
+              <i data-lucide="eye"></i>
+            </button>
+            <!-- Trash/Delete note button -->
+            <button class="btn-icon danger" id="btn-delete" title="Move to Trash">
+              <i data-lucide="trash"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Note Metadata Row -->
+        <div class="editor-meta-bar">
+          <div class="meta-item">
+            <i data-lucide="folder"></i>
+            <span>Category:</span>
+            <select id="note-category" class="meta-select">
+              <option value="Personal">Personal</option>
+              <option value="Work">Work</option>
+              <option value="Ideas">Ideas</option>
+            </select>
+          </div>
+          <div class="meta-item">
+            <i data-lucide="tag"></i>
+            <span>Tags:</span>
+            <input type="text" id="note-tags" class="meta-tags-input" placeholder="e.g. log, project, dev">
+          </div>
+        </div>
+      </div>
+
+      <!-- Editor Toolbar -->
+      <div class="editor-toolbar" id="editor-toolbar">
+        <div class="toolbar-group">
+          <button class="btn-toolbar" data-format="heading" title="Heading H1/H2/H3"><i data-lucide="heading"></i></button>
+          <button class="btn-toolbar" data-format="bold" title="Bold text"><i data-lucide="bold"></i></button>
+          <button class="btn-toolbar" data-format="italic" title="Italic text"><i data-lucide="italic"></i></button>
+          <button class="btn-toolbar" data-format="code" title="Inline code"><i data-lucide="code"></i></button>
+        </div>
+        <div class="toolbar-separator"></div>
+        <div class="toolbar-group">
+          <button class="btn-toolbar" data-format="list" title="Bullet list"><i data-lucide="list"></i></button>
+          <button class="btn-toolbar" data-format="numlist" title="Numbered list"><i data-lucide="list-ordered"></i></button>
+          <button class="btn-toolbar" data-format="quote" title="Blockquote"><i data-lucide="quote"></i></button>
+        </div>
+        <div class="toolbar-separator"></div>
+        <div class="toolbar-group">
+          <button class="btn-toolbar" data-format="link" title="Insert link"><i data-lucide="link"></i></button>
+        </div>
+      </div>
+
+      <!-- Editor & Preview Pane Workspace -->
+      <div class="editor-workspace" id="editor-workspace">
+        <textarea id="editor-textarea" class="editor-textarea" placeholder="Start writing something brilliant... (Markdown supported)"></textarea>
+        <div id="editor-preview" class="editor-preview"></div>
+      </div>
+
+      <!-- Editor Footer Status Bar -->
+      <div class="editor-footer">
+        <div class="footer-stats">
+          <span id="stat-words">0 words</span>
+          <span id="stat-chars">0 characters</span>
+          <span id="stat-read-time">0 min read</span>
+        </div>
+        <div class="save-indicator saved" id="save-indicator">
+          <i data-lucide="check-circle-2"></i>
+          <span id="save-indicator-text">Saved</span>
+        </div>
+      </div>
+      
+    </main>
+
+    <!-- 4. NO NOTE SELECTED CANVAS -->
+    <main class="editor-canvas" id="no-note-canvas">
+      <div class="empty-state" style="margin-top: 15%;">
+        <i data-lucide="edit-2"></i>
+        <h2>Welcome to AetherNote</h2>
+        <p>Select a note from the sidebar or create a new one to start writing.</p>
+        <button class="btn-primary" id="btn-empty-new-note" style="margin-top: 12px; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="plus" style="width: 16px; height: 16px;"></i> Create New Note
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Settings Modal Overlay -->
+  <div class="modal-overlay" id="modal-settings">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Settings</h2>
+        <div class="btn-close" id="btn-close-settings">
+          <i data-lucide="x"></i>
+        </div>
+      </div>
+      <div class="modal-body">
+        <!-- Theme Row -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Visual Theme</span>
+            <span class="setting-desc">Choose your workspace styling.</span>
+          </div>
+          <div class="theme-selector">
+            <div class="theme-btn aurora active" data-theme="aurora" title="Dark Aurora"></div>
+            <div class="theme-btn emerald" data-theme="emerald" title="Emerald Night"></div>
+            <div class="theme-btn light" data-theme="light" title="Light Minimal"></div>
+          </div>
+        </div>
+        <!-- Backup & Restore -->
+        <div class="setting-row" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+          <div class="setting-info">
+            <span class="setting-name">Backup & Import</span>
+            <span class="setting-desc">Download or load your notes database.</span>
+          </div>
+          <div class="btn-action-row">
+            <button class="btn-secondary" id="btn-export-backup">Export Backup</button>
+            <button class="btn-secondary" id="btn-import-trigger">Import Backup</button>
+            <input type="file" id="import-file-input" style="display:none;" accept=".json">
+          </div>
+        </div>
+        <!-- Reset Data -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Reset Database</span>
+            <span class="setting-desc">Wipe all notes and restore starter notes.</span>
+          </div>
+          <button class="btn-danger" id="btn-reset-data">Reset</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btn-save-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="modal-delete-confirm">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Delete Note?</h2>
+        <div class="btn-close" id="btn-close-delete">
+          <i data-lucide="x"></i>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-secondary); line-height: 1.5;" id="delete-modal-text">
+          Are you sure you want to permanently delete this note? This action cannot be undone.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btn-delete-cancel">Cancel</button>
+        <button class="btn-danger" id="btn-delete-confirm-action">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Entry Script -->
+  <script type="module" src="app.js"></script>
+  <script>
+    // Initialize lucide icons on load (fallback)
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
